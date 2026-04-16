@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Feedback Portal</title>
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: black;
+    color: white;
+    text-align: center;
+}
+.container {
+    padding: 50px;
+}
+textarea {
+    width: 80%;
+    height: 120px;
+    border-radius: 10px;
+    padding: 10px;
+}
+button {
+    margin: 10px;
+    padding: 10px 20px;
+    background: cyan;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+.tech-bg {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, #001f3f, #000);
+    z-index: -1;
+}
+</style>
+</head>
+
+<body>
+
+<div class="tech-bg"></div>
+
+<div class="container">
+<h1>Your Feedback Matters</h1>
+
+<textarea id="feedback" placeholder="Speak or type your feedback..."></textarea><br>
+
+<button onclick="startVoice()">🎤 Speak</button>
+<button onclick="submitFeedback()">Submit</button>
+
+<p id="status"></p>
+</div>
+
+<script>
+function startVoice() {
+    const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    recognition.start();
+
+    recognition.onresult = function(event) {
+        document.getElementById("feedback").value = event.results[0][0].transcript;
+    };
+}
+
+function submitFeedback() {
+    let text = document.getElementById("feedback").value;
+    if(text === "") {
+        alert("Please enter feedback");
+        return;
+    }
+
+    fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            access_key: "YOUR_ACCESS_KEY",
+            message: text
+        })
+    }).then(res => {
+        document.getElementById("status").innerText = "Feedback submitted!";
+    });
+}
+</script>
+
+</body>
+</html>
